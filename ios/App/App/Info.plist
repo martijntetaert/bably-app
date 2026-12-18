@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Bably gebruikt de camera voor een foto van je gerecht of je profiel, en om barcodes van producten te scannen.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Bably zoekt de winkel waar je nu bent, alleen terwijl je de app gebruikt.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Bably zoekt de winkel waar je nu bent.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
