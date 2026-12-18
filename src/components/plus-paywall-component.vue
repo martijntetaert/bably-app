@@ -6,7 +6,16 @@ import DrawerComponent from '@/components/drawer-component.vue';
 import { formatDate } from '@/composables/useDateTime';
 import { useSession } from '@/composables/useSession';
 import { useToast } from '@/composables/useToast';
-import { buyPlus, manageSubscriptionUrl, PlusOffer, plusOffers, restorePlus, sellsPlus } from '@/lib/purchases';
+import {
+    buyPlus,
+    isIos,
+    manageSubscriptionUrlFor,
+    PlusOffer,
+    plusOffers,
+    restorePlus,
+    sellsPlus,
+    storeSubscriptions,
+} from '@/lib/purchases';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -20,7 +29,11 @@ const isBuying = ref(false);
 const plus = computed(() => session.profile.value?.plus ?? null);
 
 const perks = [
-    { icon: 'fa-solid fa-route', title: 'Je looproute', text: 'De lijst volgt de winkel, en Bably herkent waar je bent.' },
+    {
+        icon: 'fa-solid fa-route',
+        title: 'Je looproute',
+        text: 'De lijst volgt de winkel, en Bably herkent waar je bent.',
+    },
     { icon: 'fa-solid fa-box-open', title: 'Voorraad', text: 'Wat bijna op is, staat vanzelf op de lijst.' },
     { icon: 'fa-solid fa-book-open', title: 'Alle recepten', text: 'Onbeperkt bewaren en overnemen van een link.' },
     { icon: 'fa-solid fa-stopwatch', title: 'Kookmodus', text: 'Stap voor stap, met timers die afgaan.' },
@@ -41,7 +54,16 @@ const description = computed(() => {
     return 'Eén abonnement voor heel je huishouden.';
 });
 
-const hasSubscription = computed(() => plus.value?.reason === 'play_store');
+const hasSubscription = computed(() => plus.value?.reason != null && storeSubscriptions.includes(plus.value.reason));
+
+const store = isIos ? 'de instellingen van je Apple-account' : 'Google Play';
+
+const privacyUrl = `${import.meta.env.VITE_API_URL}/privacy`;
+
+/**
+ * Apple's standard licence agreement, which the App Store applies when an app has no terms of its own.
+ */
+const termsUrl = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 const loadOffers = async (): Promise<void> => {
     if (!sellsPlus || plus.value === null || hasSubscription.value) {
@@ -99,7 +121,7 @@ const buy = async (offer: PlusOffer): Promise<void> => {
         toast.success(
             (await waitForPlus())
                 ? 'Welkom bij Bably Plus. Heel je huishouden kan er nu mee aan de slag.'
-                : 'Bedankt! Plus staat zo meteen klaar.',
+                : 'Bedankt! Plus staat zo meteen klaar.'
         );
     } catch (error) {
         toast.failure(error);
@@ -126,7 +148,15 @@ const restore = async (): Promise<void> => {
 };
 
 const manage = async (): Promise<void> => {
-    await Browser.open({ url: manageSubscriptionUrl });
+    if (plus.value?.reason == null) {
+        return;
+    }
+
+    await Browser.open({ url: manageSubscriptionUrlFor(plus.value.reason) });
+};
+
+const openPage = async (url: string): Promise<void> => {
+    await Browser.open({ url });
 };
 </script>
 <template>
@@ -165,8 +195,19 @@ const manage = async (): Promise<void> => {
                     <button-component variant="ghost" :disabled="isBuying" @click="restore()">
                         Aankoop terugzetten
                     </button-component>
+                    <p class="terms">
+                        Plus verlengt automatisch per maand of per jaar tegen dezelfde prijs, tot je het opzegt.
+                        Opzeggen kan tot 24 uur voor het einde van een periode, in {{ store }}.
+                    </p>
+                    <p class="links">
+                        <button type="button" @click="openPage(privacyUrl)">Privacy</button>
+                        <template v-if="isIos">
+                            <span aria-hidden="true">·</span>
+                            <button type="button" @click="openPage(termsUrl)">Gebruiksvoorwaarden</button>
+                        </template>
+                    </p>
                 </template>
-                <p v-else-if="!plus?.active" class="note">Plus neem je voorlopig in de Android-app van Bably.</p>
+                <p v-else-if="!plus?.active" class="note">Plus is in deze versie van de app nog niet te koop.</p>
             </div>
         </drawer-component>
     </section>

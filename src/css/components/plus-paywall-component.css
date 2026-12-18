@@ -36,4 +36,16 @@
     .note {
         @apply text-muted-foreground text-center text-[0.875rem];
     }
+
+    .terms {
+        @apply text-muted-foreground text-center text-[0.75rem] leading-snug;
+    }
+
+    .links {
+        @apply text-muted-foreground flex justify-center gap-2 text-[0.75rem];
+
+        button {
+            @apply underline underline-offset-2;
+        }
+    }
 }

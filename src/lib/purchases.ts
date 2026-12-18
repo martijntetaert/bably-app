@@ -1,14 +1,28 @@
 import { Capacitor } from '@capacitor/core';
 import { PACKAGE_TYPE, PURCHASES_ERROR_CODE, Purchases, type PurchasesPackage } from '@revenuecat/purchases-capacitor';
+import { PlusReason } from '@/interfaces/PlusInterface';
 
-const apiKey = import.meta.env.VITE_REVENUECAT_ANDROID_KEY as string | undefined;
+export const isIos = Capacitor.getPlatform() === 'ios';
+
+const apiKeys: Record<string, string | undefined> = {
+    android: import.meta.env.VITE_REVENUECAT_ANDROID_KEY,
+    ios: import.meta.env.VITE_REVENUECAT_IOS_KEY,
+};
+
+const apiKey = apiKeys[Capacitor.getPlatform()];
+
+export const sellsPlus = apiKey !== undefined && apiKey !== '';
+
+export const storeSubscriptions: PlusReason[] = ['play_store', 'app_store'];
 
 /**
- * Plus is only sold through Google Play for now; the iPhone app is still a local test build.
+ * A subscription can only be managed in the store it was bought in, whichever phone the
+ * household member holds now.
  */
-export const sellsPlus = Capacitor.getPlatform() === 'android' && apiKey !== undefined && apiKey !== '';
-
-export const manageSubscriptionUrl = 'https://play.google.com/store/account/subscriptions?package=be.bably.app';
+export const manageSubscriptionUrlFor = (reason: PlusReason): string =>
+    reason === 'app_store'
+        ? 'https://apps.apple.com/account/subscriptions'
+        : 'https://play.google.com/store/account/subscriptions?package=be.bably.app';
 
 export interface PlusOffer {
     label: string;
@@ -55,7 +69,7 @@ export const plusOffers = async (householdIdentifier: string): Promise<PlusOffer
 };
 
 /**
- * False when the buyer changed their mind in Google's sheet.
+ * False when the buyer changed their mind in the store's sheet.
  */
 export const buyPlus = async (householdIdentifier: string, offer: PlusOffer): Promise<boolean> => {
     await actAs(householdIdentifier);
