@@ -30,7 +30,8 @@ let listening = false;
 
 export function usePush() {
     const platform = Capacitor.getPlatform();
-    const isAvailable = (platform === 'android' && __HAS_FIREBASE_ANDROID__) || (platform === 'ios' && __HAS_FIREBASE_IOS__);
+    const isAvailable =
+        (platform === 'android' && __HAS_FIREBASE_ANDROID__) || (platform === 'ios' && __HAS_FIREBASE_IOS__);
 
     const listen = async (): Promise<void> => {
         if (listening) {
@@ -106,9 +107,18 @@ export function usePush() {
         window.setTimeout(() => void enable(), 800);
     };
 
+    const isUndecided = async (): Promise<boolean> =>
+        isAvailable && (await PushNotifications.checkPermissions()).receive.startsWith('prompt');
+
+    /**
+     * Someone signed in before the app could push on their phone was never asked; they are
+     * asked once now, unless they switched pushes off in Bably themselves.
+     */
     const resume = async (): Promise<void> => {
         if (await isEnabled()) {
             await enable();
+        } else if (!(await hasOptedOut()) && (await isUndecided())) {
+            enableAfterNavigation();
         }
     };
 
