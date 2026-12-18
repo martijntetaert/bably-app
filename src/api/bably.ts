@@ -136,6 +136,7 @@ export interface MealFields {
     name?: string | null;
     eaterIdentifiers?: string[];
     guests?: number;
+    skippedProductIdentifiers?: string[];
 }
 
 export interface RecipeFields {
@@ -165,6 +166,11 @@ export const meals = {
     remove: (identifier: string) => request<void>('DELETE', `meals/${identifier}`),
     planLeftover: (identifier: string, fields: { eatenOn: string; eaterIdentifiers?: string[]; guests?: number }) =>
         request<void>('POST', `meals/${identifier}/leftovers`, fields),
+    setIngredientSkipped: (identifier: string, productIdentifier: string, skipped: boolean) =>
+        request<void>('PATCH', `meals/${identifier}/ingredients/${productIdentifier}`, { skipped }),
+    addExtra: (identifier: string, line: string) => request<void>('POST', `meals/${identifier}/extras`, { line }),
+    removeExtra: (identifier: string, extraIdentifier: string) =>
+        request<void>('DELETE', `meals/${identifier}/extras/${extraIdentifier}`),
 };
 
 export const recipes = {

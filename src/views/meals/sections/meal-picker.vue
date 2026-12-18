@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { DateTime } from 'luxon';
 import DrawerComponent from '@/components/drawer-component.vue';
 import ButtonComponent from '@/components/button-component.vue';
+import CheckboxComponent from '@/components/checkbox-component.vue';
 import { meals } from '@/api/bably';
 import { useToast } from '@/composables/useToast';
 import { RecipeInterface } from '@/interfaces/RecipeInterface';
@@ -23,6 +24,10 @@ const toast = useToast();
 const search = ref('');
 const isPlanning = ref(false);
 
+// The recipe whose ingredients are being ticked off before it is planned.
+const chosen = ref<RecipeInterface | null>(null);
+const skipped = ref<string[]>([]);
+
 const plain = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 const day = computed(() => (props.date ? DateTime.fromISO(props.date).setLocale('nl-BE').toFormat('cccc d MMMM') : ''));
@@ -32,10 +37,32 @@ const matches = computed(() => props.recipes.filter((recipe) => plain(recipe.nam
 watch(open, (isOpen) => {
     if (isOpen) {
         search.value = '';
+        chosen.value = null;
     }
 });
 
-const plan = async (data: { recipeIdentifier?: string; name?: string }): Promise<void> => {
+const choose = (recipe: RecipeInterface): void => {
+    chosen.value = recipe;
+    skipped.value = [];
+};
+
+const isOnList = (productIdentifier: string | undefined): boolean => !skipped.value.includes(productIdentifier ?? '');
+
+const setOnList = (productIdentifier: string | undefined, onList: boolean | 'indeterminate'): void => {
+    if (!productIdentifier) {
+        return;
+    }
+
+    skipped.value = onList
+        ? skipped.value.filter((identifier) => identifier !== productIdentifier)
+        : [...skipped.value, productIdentifier];
+};
+
+const plan = async (data: {
+    recipeIdentifier?: string;
+    name?: string;
+    skippedProductIdentifiers?: string[];
+}): Promise<void> => {
     if (props.date === null || isPlanning.value) {
         return;
     }
@@ -55,8 +82,40 @@ const plan = async (data: { recipeIdentifier?: string; name?: string }): Promise
 </script>
 <template>
     <section class="section-portal-meals-meal-picker">
-        <drawer-component v-model:open="open" title="Wat eten we?" :description="day">
-            <div class="picker">
+        <drawer-component
+            v-model:open="open"
+            :title="chosen ? 'Wat heb je al?' : 'Wat eten we?'"
+            :description="chosen ? `${chosen.name} · ${day}` : day"
+        >
+            <div v-if="chosen" class="picker">
+                <p class="hint">Vink uit wat je al in huis hebt, dan komt het niet op de lijst.</p>
+                <ul class="checklist">
+                    <li v-for="ingredient in chosen.ingredients" :key="ingredient.name">
+                        <span v-if="ingredient.staple" class="from-stock">
+                            <span class="name">{{ ingredient.name }}</span>
+                            <span class="meta">uit je voorraad</span>
+                        </span>
+                        <checkbox-component
+                            v-else
+                            :model-value="isOnList(ingredient.productIdentifier)"
+                            @update:model-value="setOnList(ingredient.productIdentifier, $event)"
+                        >
+                            <span class="line">
+                                <span class="name">{{ ingredient.name }}</span>
+                                <span class="amount">{{ ingredient.amount }}</span>
+                            </span>
+                        </checkbox-component>
+                    </li>
+                </ul>
+                <button-component
+                    :disabled="isPlanning"
+                    @click="plan({ recipeIdentifier: chosen.identifier, skippedProductIdentifiers: skipped })"
+                >
+                    Plan in
+                </button-component>
+                <button-component variant="ghost" @click="chosen = null"> Terug </button-component>
+            </div>
+            <div v-else class="picker">
                 <input
                     v-model="search"
                     class="search"
@@ -66,18 +125,12 @@ const plan = async (data: { recipeIdentifier?: string; name?: string }): Promise
                     aria-label="Recept zoeken"
                     enterkeyhint="go"
                     @keydown.enter.prevent="
-                        matches[0]
-                            ? plan({ recipeIdentifier: matches[0].identifier })
-                            : search.trim() && plan({ name: search.trim() })
+                        matches[0] ? choose(matches[0]) : search.trim() && plan({ name: search.trim() })
                     "
                 />
                 <ul class="recipes">
                     <li v-for="recipe in matches" :key="recipe.identifier">
-                        <button
-                            type="button"
-                            :disabled="isPlanning"
-                            @click="plan({ recipeIdentifier: recipe.identifier })"
-                        >
+                        <button type="button" :disabled="isPlanning" @click="choose(recipe)">
                             <span class="what">
                                 <span class="name">{{ recipe.name }}</span>
                                 <span class="meta">

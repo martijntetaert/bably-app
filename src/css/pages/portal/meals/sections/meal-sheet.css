@@ -73,6 +73,58 @@
             @apply underline;
         }
     }
+
+    li:has(.checkbox) {
+        @apply block;
+    }
+
+    .line {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .is-skipped .name {
+        @apply text-muted-foreground line-through;
+    }
+
+    .have {
+        @apply text-muted-foreground text-[0.78125rem] whitespace-nowrap;
+    }
+
+    .is-extra {
+        @apply items-center;
+
+        .name {
+            @apply flex flex-1 items-center gap-2 pl-9;
+        }
+    }
+
+    .badge {
+        @apply bg-accent-soft text-accent-strong rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold;
+    }
+
+    .remove {
+        @apply text-muted-foreground -mr-1.5 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full;
+
+        &:hover {
+            @apply text-destructive bg-muted;
+        }
+
+        &:focus-visible {
+            @apply outline-ring outline-2 outline-offset-2;
+        }
+    }
+}
+
+.add-extra {
+    @apply flex items-center gap-2;
+
+    input {
+        @apply rounded-field border-input bg-card text-foreground placeholder:text-faint h-11 min-w-0 flex-1 border px-3.5 text-[0.9375rem];
+
+        &:focus-visible {
+            @apply border-accent outline-none;
+        }
+    }
 }
 
 .actions {

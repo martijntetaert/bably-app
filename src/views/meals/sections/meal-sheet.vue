@@ -6,6 +6,7 @@ import ButtonComponent from '@/components/button-component.vue';
 import SectionLabelComponent from '@/components/section-label-component.vue';
 import StepperComponent from '@/components/stepper-component.vue';
 import ConfirmDialogComponent from '@/components/confirm-dialog-component.vue';
+import CheckboxComponent from '@/components/checkbox-component.vue';
 import { meals, shopping, type MealFields } from '@/api/bably';
 import { useToast } from '@/composables/useToast';
 import { IngredientLineInterface } from '@/interfaces/IngredientLineInterface';
@@ -83,7 +84,77 @@ const eatAgainOn = (date: string): void => {
 const eats = (member: UserInterface): boolean =>
     props.meal?.eaters.some((eater) => eater.identifier === member.identifier) ?? false;
 
-const toBuy = computed(() => props.meal?.ingredients.filter((ingredient) => !ingredient.staple) ?? []);
+const toBuy = computed(
+    () => props.meal?.ingredients.filter((ingredient) => !ingredient.staple && !ingredient.extraIdentifier) ?? []
+);
+
+const extras = computed(() => props.meal?.ingredients.filter((ingredient) => ingredient.extraIdentifier) ?? []);
+
+const extraLine = ref('');
+const isAddingExtra = ref(false);
+const extraToRemove = ref<IngredientLineInterface | null>(null);
+const isRemovingExtra = ref(false);
+
+const isConfirmingExtraRemoval = computed({
+    get: () => extraToRemove.value !== null,
+    set: (isOpen: boolean) => {
+        if (!isOpen) {
+            extraToRemove.value = null;
+        }
+    },
+});
+
+// "We have it": off the list for this meal only, the recipe stays as it is.
+const setOnList = (ingredient: IngredientLineInterface, onList: boolean | 'indeterminate'): void => {
+    const meal = props.meal;
+    const product = ingredient.productIdentifier;
+
+    if (meal && product) {
+        void run(() => meals.setIngredientSkipped(meal.identifier, product, !onList));
+    }
+};
+
+const addExtra = async (): Promise<void> => {
+    const meal = props.meal;
+    const line = extraLine.value.trim();
+
+    if (!meal || line === '' || isAddingExtra.value) {
+        return;
+    }
+
+    isAddingExtra.value = true;
+
+    try {
+        await meals.addExtra(meal.identifier, line);
+        extraLine.value = '';
+        emit('changed');
+    } catch (error) {
+        toast.failure(error);
+    } finally {
+        isAddingExtra.value = false;
+    }
+};
+
+const removeExtra = async (): Promise<void> => {
+    const meal = props.meal;
+    const extra = extraToRemove.value?.extraIdentifier;
+
+    if (!meal || !extra) {
+        return;
+    }
+
+    isRemovingExtra.value = true;
+
+    try {
+        await meals.removeExtra(meal.identifier, extra);
+        extraToRemove.value = null;
+        emit('changed');
+    } catch (error) {
+        toast.failure(error);
+    } finally {
+        isRemovingExtra.value = false;
+    }
+};
 
 const fromStaples = computed(() => props.meal?.ingredients.filter((ingredient) => ingredient.staple) ?? []);
 
@@ -239,7 +310,7 @@ const remove = async (): Promise<void> => {
                     </div>
                 </div>
 
-                <div v-if="toBuy.length > 0" class="field">
+                <div v-if="!meal.leftoverOf" class="field">
                     <section-label-component>
                         {{
                             meal.leftovers.length > 0
@@ -247,12 +318,60 @@ const remove = async (): Promise<void> => {
                                 : 'Ingrediënten · op je lijst'
                         }}
                     </section-label-component>
-                    <ul class="ingredients">
-                        <li v-for="ingredient in toBuy" :key="ingredient.name">
-                            <span>{{ ingredient.name }}</span>
+                    <ul v-if="toBuy.length > 0 || extras.length > 0" class="ingredients">
+                        <li
+                            v-for="ingredient in toBuy"
+                            :key="ingredient.name"
+                            :class="{ 'is-skipped': ingredient.skipped }"
+                        >
+                            <checkbox-component
+                                :model-value="!ingredient.skipped"
+                                @update:model-value="setOnList(ingredient, $event)"
+                            >
+                                <span class="line">
+                                    <span class="name">{{ ingredient.name }}</span>
+                                    <span v-if="ingredient.skipped" class="have">hebben we al</span>
+                                    <span v-else class="amount">{{ ingredient.amount }}</span>
+                                </span>
+                            </checkbox-component>
+                        </li>
+                        <li
+                            v-for="ingredient in extras"
+                            :key="ingredient.extraIdentifier ?? ingredient.name"
+                            class="is-extra"
+                        >
+                            <span class="name">
+                                {{ ingredient.name }}
+                                <span class="badge">extra</span>
+                            </span>
                             <span class="amount">{{ ingredient.amount }}</span>
+                            <button
+                                type="button"
+                                class="remove"
+                                :aria-label="`${ingredient.name} weghalen`"
+                                @click="extraToRemove = ingredient"
+                            >
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
                         </li>
                     </ul>
+                    <form class="add-extra" @submit.prevent="addExtra()">
+                        <input
+                            v-model="extraLine"
+                            type="text"
+                            placeholder="Extra ingrediënt, bv. 2 paprika's"
+                            autocomplete="off"
+                            enterkeyhint="done"
+                            aria-label="Extra ingrediënt"
+                        />
+                        <button-component
+                            variant="secondary"
+                            type="submit"
+                            :disabled="isAddingExtra || extraLine.trim() === ''"
+                        >
+                            Toevoegen
+                        </button-component>
+                    </form>
                 </div>
 
                 <div v-if="fromStaples.length > 0" class="field">
@@ -312,6 +431,16 @@ const remove = async (): Promise<void> => {
             confirm-label="Van het menu"
             :processing="isRemoving"
             @confirm="remove()"
+        />
+
+        <confirm-dialog-component
+            v-if="meal"
+            v-model:open="isConfirmingExtraRemoval"
+            title="Extra weghalen?"
+            :description="`${extraToRemove?.name ?? ''} gaat van ${meal.name} en van de lijst.`"
+            confirm-label="Weghalen"
+            :processing="isRemovingExtra"
+            @confirm="removeExtra()"
         />
     </section>
 </template>
