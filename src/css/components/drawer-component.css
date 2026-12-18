@@ -125,6 +125,13 @@
 .drawer-sheet {
     --height: auto;
 
+    /* Without Ionic's focus trap a sheet lets taps through to the page under it. */
+    pointer-events: auto !important;
+
+    &::part(backdrop) {
+        pointer-events: auto !important;
+    }
+
     :deep(.ion-page) {
         @apply relative block;
 
