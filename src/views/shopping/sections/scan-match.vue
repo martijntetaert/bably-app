@@ -32,16 +32,16 @@ const isProcessing = ref(false);
 
 const openRows = computed(() => props.groups.flatMap((group) => group.items).filter((item) => !item.checked));
 
-const title = computed(() => scanned.value?.product?.name ?? scanned.value?.name ?? 'Onbekende barcode');
+const title = computed(() => scanned.value?.product?.name ?? scanned.value?.productName ?? 'Onbekende barcode');
 
 const description = computed(() =>
-    scanned.value?.product || scanned.value?.name
+    scanned.value?.product || scanned.value?.productName
         ? 'Staat het onder een andere naam op je lijst? Tik het aan, dan onthoudt Bably de barcode.'
         : 'Bably kent deze barcode nog niet. Tik aan welk product het is, dan onthoudt Bably de barcode.'
 );
 
 // Without a known name the server cannot make a product, so one has to be typed.
-const needsName = computed(() => !scanned.value?.product && !scanned.value?.name);
+const needsName = computed(() => !scanned.value?.product && !scanned.value?.productName);
 
 /**
  * Called when the scan matched no row on the phone. Looking the barcode up needs a
@@ -142,7 +142,7 @@ const addAndTick = async (): Promise<void> => {
                         v-if="!scanned?.product"
                         v-model="name"
                         name="product"
-                        :placeholder="scanned?.name ?? 'Naam van het product'"
+                        :placeholder="scanned?.productName ?? 'Naam van het product'"
                         autocomplete="off"
                         :required="needsName"
                     />
