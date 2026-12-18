@@ -192,6 +192,7 @@ const swipeActionsFor = (item: GroceryItemInterface): SwipeActionInterface[] =>
                   tone: 'neutral',
                   run: () => setMissing(item, !item.missing),
               },
+              { label: 'Van de lijst', tone: 'destructive', run: () => askToRemove(item) },
           ]
         : [
               { label: 'Aanpassen', tone: 'neutral', run: () => openEditor(item) },
@@ -310,8 +311,9 @@ const markAsStaple = (): Promise<void> =>
                         >
                             <i class="fa-solid fa-pen" aria-hidden="true"></i>
                         </button>
+                        <!-- Also in the store: something not needed after all leaves the list
+                             without being ticked off, so it is neither bought nor learned. -->
                         <button
-                            v-if="!shopping"
                             type="button"
                             class="remove"
                             :aria-label="`${item.name} van de lijst halen`"

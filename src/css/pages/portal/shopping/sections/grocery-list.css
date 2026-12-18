@@ -137,6 +137,10 @@
         .quantity {
             @apply text-[0.96875rem];
         }
+
+        .remove {
+            @apply size-11 text-base;
+        }
     }
 
     .empty,
