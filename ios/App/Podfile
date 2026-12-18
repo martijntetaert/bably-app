@@ -32,7 +32,9 @@ end
 
 target 'App' do
   capacitor_pods
-  # Add your Pods here
+  # The server pushes through FCM, which needs an FCM token instead of the APNs token
+  # Capacitor's push plugin hands over on iOS.
+  pod 'FirebaseMessaging'
 end
 
 post_install do |installer|
