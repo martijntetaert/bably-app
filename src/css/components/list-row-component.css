@@ -73,9 +73,10 @@
         --color: var(--primary-foreground);
     }
 
+    /* Not var(--background): on an ion-item-option that is its own grey, so the label vanished. */
     &.tone-neutral {
         --background: var(--muted-foreground);
-        --color: var(--background);
+        --color: var(--card);
     }
 
     &.tone-destructive {
