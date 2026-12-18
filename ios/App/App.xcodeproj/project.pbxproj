@@ -41,6 +41,7 @@
 		A1B2C3D40000000000000001 /* NativeTabBarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabBarPlugin.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000003 /* BablyBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BablyBridgeViewController.swift; sourceTree = "<group>"; };
 		C60B77D206DD24850BFDBC1A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		DDC43E4759084E2C10617B61 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +101,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				C60B77D206DD24850BFDBC1A /* PrivacyInfo.xcprivacy */,
 				2845F4D60F62420CA323B1D3 /* GoogleService-Info.plist */,
+				DDC43E4759084E2C10617B61 /* App.entitlements */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -374,6 +376,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UC9225S2Q4;
@@ -398,6 +401,7 @@
 			baseConfigurationReference = 242EC75679B1047499E5C4D7 /* Pods-App.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UC9225S2Q4;
