@@ -277,7 +277,7 @@ const markAsStaple = (): Promise<void> =>
                         <span class="meta-stack">
                             <span v-if="askedFor(item)" class="asked">
                                 <i class="fa-solid fa-bell" aria-hidden="true"></i>
-                                Nieuw Â· {{ askedFor(item) }}
+                                Nieuw · {{ askedFor(item) }}
                             </span>
                             <span v-if="item.reason">{{ item.reason }}</span>
                             <span v-if="item.note" class="note">
