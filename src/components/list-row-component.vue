@@ -55,8 +55,11 @@ const trackOpening = (event: CustomEvent<{ amount: number }>): void => {
 };
 
 // A tap on a row that is slid open only closes it, as on iOS; it must not tick or open it.
+// The buttons it slid open sit inside the row too, and must still get their tap.
 const closeInsteadOfTap = (event: MouseEvent): void => {
-    if (isSlidOpen) {
+    const isOnSwipeAction = event.target instanceof Element && event.target.closest('ion-item-options') !== null;
+
+    if (isSlidOpen && !isOnSwipeAction) {
         event.stopPropagation();
         event.preventDefault();
         close();
