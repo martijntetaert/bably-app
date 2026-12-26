@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import PostponeTask from '@/views/household/tasks/sections/postpone-task.vue';
 import DrawerComponent from '@/components/drawer-component.vue';
 import FormComponent from '@/components/form/form-component.vue';
 import InputComponent from '@/components/form/input-component.vue';
 import ButtonComponent from '@/components/button-component.vue';
 import SectionLabelComponent from '@/components/section-label-component.vue';
 import SegmentedControlComponent from '@/components/segmented-control-component.vue';
+import ToggleComponent from '@/components/toggle-component.vue';
 import StepperComponent from '@/components/stepper-component.vue';
 import ConfirmDialogComponent from '@/components/confirm-dialog-component.vue';
 import { TaskFields, tasks } from '@/api/bably';
@@ -50,6 +52,7 @@ const form = ref<{
     recurrence: RecurrenceValue;
     recurrenceInterval: number;
     recurrenceDays: number[];
+    repeatsFromCompletion: boolean;
 }>({
     title: '',
     userIdentifier: '',
@@ -57,6 +60,7 @@ const form = ref<{
     recurrence: 'none',
     recurrenceInterval: 1,
     recurrenceDays: [],
+    repeatsFromCompletion: false,
 });
 
 const weekdays = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
@@ -130,6 +134,7 @@ watch(open, (isOpen) => {
     form.value.recurrence = props.task?.recurrence.value ?? 'none';
     form.value.recurrenceInterval = props.task?.recurrence.interval ?? 1;
     form.value.recurrenceDays = props.task?.recurrence.days ?? [];
+    form.value.repeatsFromCompletion = props.task?.recurrence.fromCompletion ?? false;
     when.value = whenFor(form.value.dueOn);
 });
 
@@ -150,6 +155,7 @@ const fields = (): TaskFields => ({
     recurrence: form.value.recurrence,
     recurrenceInterval: form.value.recurrenceInterval,
     recurrenceDays: form.value.recurrence === 'weekly' ? form.value.recurrenceDays : null,
+    repeatsFromCompletion: form.value.repeatsFromCompletion,
 });
 
 const save = async (): Promise<void> => {
@@ -162,6 +168,11 @@ const save = async (): Promise<void> => {
         open.value = false;
         await reloadTasks();
     }
+};
+
+const closeAfterPostponing = async (): Promise<void> => {
+    open.value = false;
+    await reloadTasks();
 };
 
 const destroy = async (): Promise<void> => {
@@ -189,6 +200,11 @@ const processing = submission.processing;
 <template>
     <section class="section-portal-household-tasks-edit-task">
         <drawer-component v-model:open="open" :title="task ? 'Taak bewerken' : 'Nieuwe taak'">
+            <postpone-task
+                v-if="task && !task.finished && task.dueOn <= today()"
+                :task="task"
+                @postponed="closeAfterPostponing()"
+            ></postpone-task>
             <form-component class="form" @submit="save()">
                 <input-component
                     v-model="form.title"
@@ -280,6 +296,13 @@ const processing = submission.processing;
                             </button>
                         </div>
                         <p class="summary">{{ summary }}</p>
+                        <div class="every">
+                            <span class="title"> Tel vanaf de dag dat het gedaan is </span>
+                            <toggle-component
+                                v-model="form.repeatsFromCompletion"
+                                label="Tel vanaf de dag dat het gedaan is"
+                            ></toggle-component>
+                        </div>
                     </div>
                 </div>
 

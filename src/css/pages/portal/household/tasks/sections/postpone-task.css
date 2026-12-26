@@ -1,0 +1,23 @@
+.section-portal-household-tasks-postpone-task {
+    @apply flex flex-col gap-2 pb-4.5;
+
+    .options {
+        @apply flex flex-wrap gap-1.75;
+    }
+
+    button {
+        @apply bg-accent-soft text-accent-strong cursor-pointer rounded-full px-3.75 py-2.5 text-sm font-semibold;
+
+        &:hover {
+            @apply bg-accent-soft-hover;
+        }
+
+        &:disabled {
+            @apply opacity-50;
+        }
+
+        &:focus-visible {
+            @apply outline-ring outline-2 outline-offset-2;
+        }
+    }
+}
