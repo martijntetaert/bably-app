@@ -1,6 +1,10 @@
 .section-portal-shopping-regular-groceries {
-    .label {
-        @apply px-1.5 pt-1 pb-2;
+    .heading {
+        @apply flex items-center justify-between gap-3 px-1.5 pt-1 pb-2;
+    }
+
+    .all {
+        @apply text-accent cursor-pointer text-[0.8125rem] font-semibold;
     }
 
     ul {

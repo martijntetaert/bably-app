@@ -6,7 +6,7 @@ import { RegularGroceryInterface } from '@/interfaces/RegularGroceryInterface';
 import { addedSummary } from '@/views/shopping/composables/useShoppingMessages';
 import { ShoppingPart } from '@/views/shopping/composables/useShoppingData';
 
-defineProps<{
+const props = defineProps<{
     suggestions: RegularGroceryInterface[];
 }>();
 
@@ -30,12 +30,9 @@ const run = async (request: () => Promise<unknown>): Promise<void> => {
     }
 };
 
-const add = (suggestion: RegularGroceryInterface): Promise<void> =>
+const add = (products: RegularGroceryInterface[]): Promise<void> =>
     run(async () => {
-        const result = await shopping.add({
-            productIdentifier: suggestion.identifier,
-        });
-        const message = addedSummary(result);
+        const message = addedSummary(await shopping.addProducts(products.map((product) => product.identifier)));
 
         if (message !== null) {
             toast.info(message);
@@ -48,10 +45,15 @@ const snooze = (suggestion: RegularGroceryInterface): Promise<void> =>
 </script>
 <template>
     <section class="section-portal-shopping-regular-groceries">
-        <section-label-component class="label">Misschien nodig</section-label-component>
+        <div class="heading">
+            <section-label-component>Misschien nodig</section-label-component>
+            <button v-if="suggestions.length > 1" type="button" class="all" @click="add(props.suggestions)">
+                Alles op de lijst
+            </button>
+        </div>
         <ul>
             <li v-for="suggestion in suggestions" :key="suggestion.identifier">
-                <button type="button" class="add" @click="add(suggestion)">
+                <button type="button" class="add" @click="add([suggestion])">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     <span class="name">{{ suggestion.name }}</span>
                     <span class="rhythm">{{ rhythm(suggestion.intervalDays) }}</span>
