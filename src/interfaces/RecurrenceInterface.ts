@@ -5,4 +5,5 @@ export interface RecurrenceInterface {
     label: string;
     interval?: number;
     days?: number[];
+    fromCompletion?: boolean;
 }

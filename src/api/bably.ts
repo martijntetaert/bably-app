@@ -23,6 +23,7 @@ import { StoreInterface } from '@/interfaces/StoreInterface';
 import { TaskInterface } from '@/interfaces/TaskInterface';
 import { TaskListInterface } from '@/interfaces/TaskListInterface';
 import { UserInterface } from '@/interfaces/UserInterface';
+import { WeekSuggestionInterface } from '@/interfaces/WeekSuggestionInterface';
 import { WeekMenuInterface } from '@/interfaces/WeekMenuInterface';
 
 export const auth = {
@@ -64,6 +65,7 @@ export const shopping = {
     list: () => request<ShoppingListInterface>('GET', 'shopping-list'),
     add: (fields: { name?: string; productIdentifier?: string; barcode?: string; quantity?: string | null }) =>
         request<AddedGroceriesInterface>('POST', 'grocery-items', fields),
+    addProducts: (productIdentifiers: string[]) => request<AddedGroceriesInterface>('POST', 'grocery-items', { productIdentifiers }),
     check: (identifier: string, checked: boolean) => request<void>('PATCH', `grocery-items/${identifier}/check`, { checked }),
     markMissing: (identifier: string, missing: boolean) => request<void>('PATCH', `grocery-items/${identifier}/missing`, { missing }),
     note: (identifier: string, note: string | null) => request<void>('PATCH', `grocery-items/${identifier}/note`, { note }),
@@ -134,9 +136,18 @@ export interface MealFields {
     eatenOn?: string;
     recipeIdentifier?: string | null;
     name?: string | null;
+    isEatingOut?: boolean;
     eaterIdentifiers?: string[];
     guests?: number;
     skippedProductIdentifiers?: string[];
+}
+
+export interface WeekDishFields {
+    eatenOn: string;
+    leftoverOn: string | null;
+    recipeIdentifier: string | null;
+    name: string;
+    eaterIdentifiers: string[];
 }
 
 export interface RecipeFields {
@@ -161,6 +172,9 @@ export interface ImportedRecipeInterface {
 
 export const meals = {
     week: (week?: string) => request<WeekMenuInterface>('GET', week === undefined ? 'meals' : `meals?week=${week}`),
+    suggestWeek: (from: string) => request<WeekSuggestionInterface>('GET', `meals/suggestions?from=${from}`),
+    planWeek: (dishes: WeekDishFields[], skippedProductIdentifiers: string[]) =>
+        request<void>('POST', 'meals/week', { dishes, skippedProductIdentifiers }),
     plan: (fields: MealFields) => request<MealInterface>('POST', 'meals', { ...fields }),
     update: (identifier: string, fields: MealFields) => request<void>('PATCH', `meals/${identifier}`, { ...fields }),
     remove: (identifier: string) => request<void>('DELETE', `meals/${identifier}`),
@@ -188,6 +202,7 @@ export interface TaskFields {
     recurrence?: RecurrenceValue;
     recurrenceInterval?: number;
     recurrenceDays?: number[] | null;
+    repeatsFromCompletion?: boolean;
 }
 
 export const tasks = {
@@ -195,6 +210,7 @@ export const tasks = {
     recurrences: () => request<RecurrenceInterface[]>('GET', 'tasks/recurrences'),
     create: (fields: TaskFields) => request<TaskInterface>('POST', 'tasks', { ...fields }),
     update: (identifier: string, fields: TaskFields) => request<TaskInterface>('PATCH', `tasks/${identifier}`, { ...fields }),
+    postpone: (identifier: string, dueOn: string) => request<TaskInterface>('PATCH', `tasks/${identifier}/postpone`, { dueOn }),
     assign: (identifier: string, userIdentifier: string) => request<void>('PATCH', `tasks/${identifier}/assignee`, { userIdentifier }),
     complete: (identifier: string, finished: boolean) => request<void>('PATCH', `tasks/${identifier}/completion`, { finished }),
     remove: (identifier: string) => request<void>('DELETE', `tasks/${identifier}`),
