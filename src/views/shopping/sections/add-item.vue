@@ -7,6 +7,7 @@ import { shopping as shoppingApi } from '@/api/bably';
 import { ApiError } from '@/api/client';
 import { useBarcodeScanner } from '@/composables/useBarcodeScanner';
 import { useToast } from '@/composables/useToast';
+import { looksLikeSameName } from '@/lib/productSearch';
 import { ProductInterface } from '@/interfaces/ProductInterface';
 import { useOfflineChecks } from '@/views/shopping/composables/useOfflineChecks';
 import { ShoppingPart } from '@/views/shopping/composables/useShoppingData';
@@ -83,6 +84,15 @@ const isNewProduct = computed(
         !isSeveral.value &&
         name.value.trim() !== '' &&
         !props.products.some((product) => plain(product.name) === plain(name.value))
+);
+
+// Not among the suggestions: those contain what was typed, this one is spelled differently.
+const meantProduct = computed(() =>
+    isNewProduct.value
+        ? (props.products.find(
+              (product) => !suggestions.value.includes(product) && looksLikeSameName(product.name, name.value)
+          ) ?? null)
+        : null
 );
 
 const showsSuggestions = computed(
@@ -251,6 +261,14 @@ const finishShopping = async (): Promise<void> => {
                     >
                         <i class="fa-solid fa-plus" aria-hidden="true"></i>
                         {{ pieceCount }} producten toevoegen
+                    </li>
+                    <li
+                        v-if="meantProduct"
+                        role="option"
+                        :aria-selected="false"
+                        @mousedown.prevent="pick(meantProduct)"
+                    >
+                        Bedoel je {{ meantProduct.name }}?
                     </li>
                     <li
                         v-if="isNewProduct"

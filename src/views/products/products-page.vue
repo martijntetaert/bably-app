@@ -8,6 +8,7 @@ import { MicroCategoryInterface } from '@/interfaces/MicroCategoryInterface';
 import { ProductInterface } from '@/interfaces/ProductInterface';
 import ProductsHeader from '@/views/products/sections/products-header.vue';
 import ProductList from '@/views/products/sections/product-list.vue';
+import PossibleDuplicates from '@/views/products/sections/possible-duplicates.vue';
 import ProductSheet from '@/views/products/sections/product-sheet.vue';
 
 const toast = useToast();
@@ -69,8 +70,13 @@ onIonViewWillEnter(reload);
             <div v-if="products === null" class="skeleton" aria-busy="true">
                 <span v-for="row in 6" :key="row" class="row"></span>
             </div>
+            <possible-duplicates
+                v-if="products !== null"
+                :products="products"
+                @changed="reloadProducts()"
+            ></possible-duplicates>
             <product-list
-                v-else
+                v-if="products !== null"
                 :products="products"
                 :categories="categories"
                 @open="openProduct"
