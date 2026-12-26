@@ -18,13 +18,14 @@ import Recipes from '@/views/meals/sections/recipes.vue';
 import RecipeBar from '@/views/meals/sections/recipe-bar.vue';
 import MealSheet from '@/views/meals/sections/meal-sheet.vue';
 import MealPicker from '@/views/meals/sections/meal-picker.vue';
+import WeekPlanner from '@/views/meals/sections/week-planner.vue';
 import RecipeEditor from '@/views/meals/sections/recipe-editor.vue';
 import CookMode from '@/views/meals/sections/cook-mode.vue';
 
 type Tab = 'menu' | 'recipes';
 
 const toast = useToast();
-const { hasPlus, showPaywall } = usePlus();
+const { hasPlus, showPaywall, withPlus } = usePlus();
 
 const tabs: { value: Tab; label: string }[] = [
     { value: 'menu', label: 'Weekmenu' },
@@ -41,6 +42,7 @@ const openMealIdentifier = ref<string | null>(null);
 const isMealOpen = ref(false);
 const pickerDate = ref<string | null>(null);
 const isPickerOpen = ref(false);
+const isWeekPlannerOpen = ref(false);
 const recipeDraft = ref<RecipeDraftInterface | null>(null);
 const isEditorOpen = ref(false);
 const cooking = ref<CookingInterface | null>(null);
@@ -113,6 +115,7 @@ const reloadAfterRecipeChange = async (): Promise<void> => {
 const closeAll = (): void => {
     isMealOpen.value = false;
     isPickerOpen.value = false;
+    isWeekPlannerOpen.value = false;
     isEditorOpen.value = false;
     isCooking.value = false;
 };
@@ -148,6 +151,17 @@ const editRecipeByIdentifier = (identifier: string): void => {
         editRecipe({ ...recipe });
     }
 };
+
+const fillFrom = computed(() => {
+    const { weekStart, today } = week.value ?? { weekStart: '', today: '' };
+
+    return weekStart > today ? weekStart : today;
+});
+
+const fillWeek = (): void =>
+    withPlus(() => {
+        isWeekPlannerOpen.value = true;
+    });
 
 // Cook mode is Plus; it runs on the phone alone, so the app is what keeps it closed.
 const cook = (dish: CookingInterface): void => {
@@ -217,6 +231,7 @@ const newRecipe = (): void => {
                     :today="week.today"
                     @show="showMeal"
                     @plan="planOn"
+                    @fill="fillWeek"
                     @changed="reloadWeek()"
                 ></week-menu>
                 <div v-else-if="!hasLoaded" class="skeleton" aria-hidden="true">
@@ -243,6 +258,13 @@ const newRecipe = (): void => {
                 @planned="reloadAfterRecipeChange()"
                 @new-recipe="newRecipe"
             ></meal-picker>
+            <week-planner
+                v-model:open="isWeekPlannerOpen"
+                :from="fillFrom"
+                :recipes="recipeList"
+                :members="members"
+                @planned="reloadWeek()"
+            ></week-planner>
             <recipe-editor
                 v-model:open="isEditorOpen"
                 :draft="recipeDraft"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
+import { computed } from 'vue';
+import ButtonComponent from '@/components/button-component.vue';
 import StepperComponent from '@/components/stepper-component.vue';
 import { meals } from '@/api/bably';
 import { useToast } from '@/composables/useToast';
@@ -13,6 +15,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     show: [meal: MealInterface];
     plan: [date: string];
+    fill: [];
     changed: [];
 }>();
 
@@ -23,6 +26,9 @@ const weekday = (date: string): string => DateTime.fromISO(date).setLocale('nl-B
 const dayNumber = (date: string): number => DateTime.fromISO(date).day;
 
 const isPast = (date: string): boolean => date < props.today;
+
+// Not only with an open day in sight: on Sunday the days to fill are those of next week.
+const canFill = computed(() => props.days.some((day) => !isPast(day.date)));
 
 const whoEats = (meal: MealInterface): string => {
     const names = meal.eaters.map((eater) => eater.displayName);
@@ -97,6 +103,15 @@ const setEaterCount = async (meal: MealInterface, count: number): Promise<void> 
                 <button v-else type="button" class="add" @click="emit('plan', day.date)">+ Nog een gerecht</button>
             </div>
         </div>
+        <button-component
+            v-if="canFill"
+            class="fill"
+            variant="soft"
+            icon="fa-solid fa-wand-magic-sparkles"
+            @click="emit('fill')"
+        >
+            Vul de week
+        </button-component>
         <p class="hint">
             Eet iemand iets anders? Zet er een tweede gerecht bij —<br />elk gerecht schaalt op zijn eigen eters.
         </p>

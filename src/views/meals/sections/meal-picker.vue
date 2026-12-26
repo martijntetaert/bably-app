@@ -58,9 +58,14 @@ const setOnList = (productIdentifier: string | undefined, onList: boolean | 'ind
         : [...skipped.value, productIdentifier];
 };
 
+const typedName = computed(() => search.value.trim());
+
+const isRecipeName = computed(() => props.recipes.some((recipe) => plain(recipe.name) === plain(typedName.value)));
+
 const plan = async (data: {
     recipeIdentifier?: string;
     name?: string;
+    isEatingOut?: boolean;
     skippedProductIdentifiers?: string[];
 }): Promise<void> => {
     if (props.date === null || isPlanning.value) {
@@ -125,7 +130,7 @@ const plan = async (data: {
                     aria-label="Recept zoeken"
                     enterkeyhint="go"
                     @keydown.enter.prevent="
-                        matches[0] ? choose(matches[0]) : search.trim() && plan({ name: search.trim() })
+                        matches[0] ? choose(matches[0]) : typedName && plan({ name: typedName })
                     "
                 />
                 <ul class="recipes">
@@ -140,11 +145,24 @@ const plan = async (data: {
                             <span class="plan">Plan in</span>
                         </button>
                     </li>
-                    <li v-if="search.trim() !== '' && matches.length === 0">
-                        <button type="button" :disabled="isPlanning" @click="plan({ name: search.trim() })">
+                    <li v-if="typedName !== '' && !isRecipeName">
+                        <button type="button" :disabled="isPlanning" @click="plan({ name: typedName })">
                             <span class="what">
-                                <span class="name">‘{{ search.trim() }}’</span>
+                                <span class="name">‘{{ typedName }}’</span>
                                 <span class="meta"> Zonder recept, er komt niets op de lijst </span>
+                            </span>
+                            <span class="plan">Plan in</span>
+                        </button>
+                    </li>
+                    <li v-if="typedName === ''">
+                        <button
+                            type="button"
+                            :disabled="isPlanning"
+                            @click="plan({ name: 'Uit eten', isEatingOut: true })"
+                        >
+                            <span class="what">
+                                <span class="name">Uit eten</span>
+                                <span class="meta"> Er wordt niet gekookt, er komt niets op de lijst </span>
                             </span>
                             <span class="plan">Plan in</span>
                         </button>

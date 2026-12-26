@@ -1,0 +1,67 @@
+.section-portal-meals-week-planner {
+}
+
+.planner {
+    @apply flex flex-col gap-3 pb-1;
+}
+
+.skeleton {
+    @apply flex flex-col gap-2;
+
+    div {
+        @apply rounded-row bg-track h-14 animate-pulse;
+    }
+}
+
+.dishes,
+.groceries {
+    @apply rounded-row border-border/50 bg-card overflow-hidden border;
+
+    li + li {
+        @apply border-border/50 border-t;
+    }
+}
+
+.groceries li {
+    @apply px-4 py-3 text-[0.875rem];
+}
+
+.dishes li {
+    @apply flex items-center gap-2 py-2.5 pr-2 pl-4;
+
+    .day {
+        @apply text-muted-foreground w-12 shrink-0 text-[0.78125rem] font-semibold;
+    }
+
+    .what {
+        @apply flex min-w-0 flex-1 flex-col items-start;
+    }
+
+    .name {
+        @apply text-[0.9375rem] font-semibold;
+    }
+
+    .meta {
+        @apply text-muted-foreground text-[0.78125rem];
+    }
+
+    .leftover {
+        @apply text-accent mt-0.5 flex cursor-pointer items-center gap-1.5 text-[0.78125rem] font-semibold;
+    }
+
+    .action {
+        @apply text-muted-foreground flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm;
+
+        &:hover {
+            @apply bg-muted text-foreground;
+        }
+    }
+
+    button:focus-visible {
+        @apply outline-ring outline-2 -outline-offset-2;
+    }
+}
+
+.hint {
+    @apply text-muted-foreground px-1.5 text-[0.8125rem];
+}
