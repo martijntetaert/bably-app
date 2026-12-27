@@ -56,6 +56,8 @@ const description = computed(() => {
 
 const hasSubscription = computed(() => plus.value?.reason != null && storeSubscriptions.includes(plus.value.reason));
 
+const isGranted = computed(() => plus.value?.reason === 'granted');
+
 const store = isIos ? 'de instellingen van je Apple-account' : 'Google Play';
 
 const privacyUrl = `${import.meta.env.VITE_API_URL}/privacy`;
@@ -66,7 +68,7 @@ const privacyUrl = `${import.meta.env.VITE_API_URL}/privacy`;
 const termsUrl = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 const loadOffers = async (): Promise<void> => {
-    if (!sellsPlus || plus.value === null || hasSubscription.value) {
+    if (!sellsPlus || plus.value === null || hasSubscription.value || isGranted.value) {
         return;
     }
 
@@ -176,7 +178,7 @@ const openPage = async (url: string): Promise<void> => {
                 <template v-if="hasSubscription">
                     <button-component variant="secondary" @click="manage()">Abonnement beheren</button-component>
                 </template>
-                <template v-else-if="sellsPlus">
+                <template v-else-if="sellsPlus && !isGranted">
                     <p v-if="isLoadingOffers" class="note">Prijzen ophalen…</p>
                     <p v-else-if="offers.length === 0" class="note">
                         Plus is nu niet te koop. Probeer het straks opnieuw.
