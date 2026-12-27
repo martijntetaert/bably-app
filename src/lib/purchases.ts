@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import { Capacitor } from '@capacitor/core';
 import { PACKAGE_TYPE, PURCHASES_ERROR_CODE, Purchases, type PurchasesPackage } from '@revenuecat/purchases-capacitor';
 import { PlusReason } from '@/interfaces/PlusInterface';
@@ -69,13 +70,14 @@ export const plusOffers = async (householdIdentifier: string): Promise<PlusOffer
 };
 
 /**
- * False when the buyer changed their mind in the store's sheet.
+ * False when the buyer changed their mind in the store's sheet. iOS receives a Vue proxy as an
+ * empty object, so the store gets the package itself.
  */
 export const buyPlus = async (householdIdentifier: string, offer: PlusOffer): Promise<boolean> => {
     await actAs(householdIdentifier);
 
     try {
-        await Purchases.purchasePackage({ aPackage: offer.package });
+        await Purchases.purchasePackage({ aPackage: toRaw(offer.package) });
 
         return true;
     } catch (error) {
