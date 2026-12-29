@@ -21,7 +21,6 @@
     }
 
     .section-portal-dashboard-today-meal {
-        :deep(a),
         :deep(.component-portlet-component) {
             @apply lg:h-full;
         }

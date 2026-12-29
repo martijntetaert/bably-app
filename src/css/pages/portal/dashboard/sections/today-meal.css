@@ -1,9 +1,21 @@
 .section-portal-dashboard-today-meal {
+    .component-portlet-component {
+        @apply transition-[padding] duration-300 motion-reduce:transition-none;
+
+        &.has-photo {
+            @apply bg-[linear-gradient(to_top,color-mix(in_oklab,var(--primary)_94%,transparent)_35%,color-mix(in_oklab,var(--primary)_45%,transparent)),var(--photo)] bg-cover bg-center pt-20;
+        }
+    }
+
     a {
-        @apply rounded-card block;
+        @apply block;
 
         &:hover {
             @apply opacity-95;
+        }
+
+        &:focus-visible {
+            @apply outline-primary-foreground rounded-lg outline-2 outline-offset-2;
         }
     }
 
@@ -19,7 +31,30 @@
         @apply mt-1.5 text-[0.8125rem] opacity-80;
     }
 
+    .dish {
+        @apply flex items-end justify-between gap-3;
+
+        .what {
+            @apply min-w-0 flex-1;
+        }
+
+        .cook {
+            @apply bg-primary-foreground text-primary flex shrink-0 animate-[today-meal-cook-in_400ms_cubic-bezier(0.2,0.8,0.2,1)_both] items-center gap-2 rounded-full px-3.5 py-2.25 text-[0.8125rem] font-semibold motion-reduce:animate-none;
+
+            &:active {
+                @apply scale-95;
+            }
+        }
+    }
+
     .dish + .dish {
         @apply border-primary-foreground/20 mt-3 border-t pt-3;
+    }
+}
+
+@keyframes today-meal-cook-in {
+    from {
+        transform: translateY(0.5rem);
+        opacity: 0;
     }
 }

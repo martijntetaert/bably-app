@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onIonViewWillEnter } from '@ionic/vue';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { dashboard as dashboardApi, tasks } from '@/api/bably';
+import { useDashboardMoment } from '@/composables/useDashboardMoment';
 import { useToast } from '@/composables/useToast';
 import PortalPageComponent from '@/components/portal-page-component.vue';
 import { DashboardInterface } from '@/interfaces/DashboardInterface';
@@ -20,6 +21,14 @@ const toast = useToast();
 
 const dashboard = ref<DashboardInterface | null>(null);
 const loadedAt = ref(0);
+
+const moment = useDashboardMoment();
+
+const showsTasksFirst = computed(
+    () =>
+        moment.value === 'morning' &&
+        ((dashboard.value?.tasksToday.length ?? 0) > 0 || (dashboard.value?.tasksDoneToday ?? 0) > 0)
+);
 
 const reload = async (): Promise<void> => {
     try {
@@ -74,12 +83,23 @@ const dismissStart = async (): Promise<void> => {
             <dashboard-header :key="loadedAt" :members="dashboard.members"></dashboard-header>
             <shopping-now v-if="dashboard.activeTrip" :trip="dashboard.activeTrip"></shopping-now>
             <first-steps v-if="dashboard.start" :steps="dashboard.start" @dismiss="dismissStart()"></first-steps>
-            <today-meal :meals="dashboard.tonight"></today-meal>
+            <tasks-today
+                v-if="showsTasksFirst"
+                :tasks="dashboard.tasksToday"
+                :done-today="dashboard.tasksDoneToday"
+                @finish="setFinished"
+            ></tasks-today>
+            <today-meal :meals="dashboard.tonight" :is-evening="moment === 'evening'"></today-meal>
             <div class="split">
                 <shopping-list :count="dashboard.listCount"></shopping-list>
                 <stock :count="dashboard.lowStockCount"></stock>
             </div>
-            <tasks-today :tasks="dashboard.tasksToday" @finish="setFinished"></tasks-today>
+            <tasks-today
+                v-if="!showsTasksFirst"
+                :tasks="dashboard.tasksToday"
+                :done-today="dashboard.tasksDoneToday"
+                @finish="setFinished"
+            ></tasks-today>
             <start-shopping></start-shopping>
         </div>
         <div v-else id="page-portal-dashboard-overview" class="is-loading" aria-busy="true">

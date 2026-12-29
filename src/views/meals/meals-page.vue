@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { DateTime } from 'luxon';
 import { onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue';
+import { useRoute, useRouter } from 'vue-router';
 import { household, meals, recipes as recipesApi } from '@/api/bably';
 import { usePlus } from '@/composables/usePlus';
 import { useToast } from '@/composables/useToast';
@@ -25,6 +26,8 @@ import CookMode from '@/views/meals/sections/cook-mode.vue';
 type Tab = 'menu' | 'recipes';
 
 const toast = useToast();
+const route = useRoute();
+const router = useRouter();
 const { hasPlus, showPaywall, withPlus } = usePlus();
 
 const tabs: { value: Tab; label: string }[] = [
@@ -120,12 +123,30 @@ const closeAll = (): void => {
     isCooking.value = false;
 };
 
-onIonViewWillEnter(() => {
-    void reload();
+// The dashboard's "Start koken" lands here; the query goes again so coming back stays on the menu.
+const cookFromDashboard = async (): Promise<void> => {
+    const identifier = route.query.cook;
+
+    if (typeof identifier !== 'string') {
+        return;
+    }
+
+    await router.replace({ path: route.path });
+    await showWeek(undefined);
+
+    const meal = week.value?.days.flatMap((day) => day.meals).find((candidate) => candidate.identifier === identifier);
+
+    if (meal) {
+        cookMeal(meal);
+    }
+};
+
+onIonViewWillEnter(async () => {
+    await reload();
+    await cookFromDashboard();
 });
 
 onIonViewWillLeave(closeAll);
-
 
 const showMeal = (meal: MealInterface): void => {
     openMealIdentifier.value = meal.identifier;
@@ -277,7 +298,6 @@ const newRecipe = (): void => {
 </template>
 <style scoped>
 @import '@css/pages/portal/meals/overview.css';
-
 
 .skeleton {
     @apply flex flex-col gap-2.5;

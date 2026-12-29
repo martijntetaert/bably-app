@@ -7,6 +7,7 @@ export interface DashboardInterface {
     members: UserInterface[];
     tasksToday: TaskInterface[];
     openTaskCount: number;
+    tasksDoneToday: number;
     listCount: number;
     lowStockCount: number;
     activeTrip: ShoppingTripInterface | null;
