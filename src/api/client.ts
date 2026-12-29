@@ -1,4 +1,5 @@
 import { Preferences } from '@capacitor/preferences';
+import { shareSessionWithWidget } from '@/lib/widget';
 
 const TOKEN_KEY = 'bably.token';
 
@@ -9,7 +10,7 @@ export class ApiError extends Error {
         public status: number,
         message: string,
         public errors: Record<string, string[]> = {},
-        public code: string | null = null,
+        public code: string | null = null
     ) {
         super(message);
     }
@@ -39,6 +40,8 @@ let onPlusRequired: PlusRequired = () => {};
 
 export async function loadToken(): Promise<string | null> {
     token = (await Preferences.get({ key: TOKEN_KEY })).value;
+    // Also on every start, so someone already signed in before the widget existed gets it too.
+    await shareSessionWithWidget(token, apiUrl);
 
     return token;
 }
@@ -51,6 +54,8 @@ export async function storeToken(value: string | null): Promise<void> {
     } else {
         await Preferences.set({ key: TOKEN_KEY, value });
     }
+
+    await shareSessionWithWidget(value, apiUrl);
 }
 
 export function whenUnauthenticated(callback: Unauthenticated): void {
@@ -105,7 +110,7 @@ export async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', pa
         response.status,
         payload.message ?? 'Er ging iets mis. Probeer het opnieuw.',
         payload.errors ?? {},
-        payload.code ?? null,
+        payload.code ?? null
     );
 
     if (error.isPlusRequired) {
@@ -136,7 +141,9 @@ export function formData(fields: Record<string, unknown>, method?: 'PATCH'): For
         } else if (Array.isArray(value)) {
             value.forEach((item, index) => append(`${key}[${index}]`, item));
         } else if (typeof value === 'object') {
-            Object.entries(value as Record<string, unknown>).forEach(([child, item]) => append(`${key}[${child}]`, item));
+            Object.entries(value as Record<string, unknown>).forEach(([child, item]) =>
+                append(`${key}[${child}]`, item)
+            );
         } else if (typeof value === 'boolean') {
             data.append(key, value ? '1' : '0');
         } else {

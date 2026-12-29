@@ -12,6 +12,7 @@ import PlusPaywallComponent from '@/components/plus-paywall-component.vue';
 import { usePlus } from '@/composables/usePlus';
 import { usePush } from '@/composables/usePush';
 import { useSession } from '@/composables/useSession';
+import { pathForWidgetLink, reloadWidget } from '@/lib/widget';
 import router from '@/router';
 
 // Clears the tab bar and the action bar above it, which is where the eye already is.
@@ -47,11 +48,24 @@ const syncTimezone = async (): Promise<void> => {
     }
 };
 
+const openWidgetLink = (url: string | undefined): void => {
+    const path = url === undefined ? null : pathForWidgetLink(url);
+
+    if (path !== null) {
+        void router.replace(path);
+    }
+};
+
 onMounted(async () => {
     if (Capacitor.isNativePlatform()) {
         const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
         await SplashScreen.hide();
+
+        // The widget is what someone sees next, so it catches up with what was just changed.
+        CapacitorApp.addListener('pause', () => void reloadWidget());
+        CapacitorApp.addListener('appUrlOpen', ({ url }) => openWidgetLink(url));
+        openWidgetLink((await CapacitorApp.getLaunchUrl())?.url);
 
         CapacitorApp.addListener('backButton', ({ canGoBack }) => {
             if (!canGoBack) {

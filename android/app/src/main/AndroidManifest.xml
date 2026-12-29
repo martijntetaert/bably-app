@@ -20,6 +20,26 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".widget.ShoppingWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_shopping_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shopping_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TasksWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_tasks_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasks_info" />
+        </receiver>
+
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
 
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_bably" />

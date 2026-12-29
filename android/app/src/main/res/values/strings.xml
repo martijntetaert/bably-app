@@ -4,4 +4,12 @@
     <string name="title_activity_main">Bably</string>
     <string name="package_name">be.bably.app</string>
     <string name="custom_url_scheme">be.bably.app</string>
+    <string name="widget_shopping_title">Boodschappen</string>
+    <string name="widget_shopping_description">Wat er nog op de lijst staat</string>
+    <string name="widget_shopping_empty">Je lijst is leeg.</string>
+    <string name="widget_tasks_title">Vandaag te doen</string>
+    <string name="widget_tasks_description">De taken van vandaag</string>
+    <string name="widget_tasks_empty">Niets te doen vandaag.</string>
+    <string name="widget_signed_out">Open Bably om aan te melden.</string>
+    <string name="widget_unreachable">Geen verbinding.</string>
 </resources>

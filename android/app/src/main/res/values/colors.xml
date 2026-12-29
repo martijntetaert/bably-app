@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bably_purple">#6062AA</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_foreground">#333448</color>
+    <color name="widget_muted">#6D6D7D</color>
+    <color name="widget_accent">#6062AA</color>
 </resources>
