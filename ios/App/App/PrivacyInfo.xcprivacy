@@ -8,13 +8,15 @@
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
-		<!-- @capacitor/preferences keeps the session and settings in UserDefaults and ships no manifest of its own. -->
+		<!-- @capacitor/preferences keeps the session and settings in UserDefaults and ships no manifest of its own;
+		     the session shared with the widget sits in the UserDefaults of their app group. -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

@@ -5,5 +5,6 @@ import UIKit
 class BablyBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(NativeTabBarPlugin())
+        bridge?.registerPluginInstance(WidgetBridgePlugin())
     }
 }
