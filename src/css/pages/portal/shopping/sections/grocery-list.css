@@ -21,6 +21,22 @@
         @apply flex flex-col gap-1.5;
     }
 
+    .group .rows {
+        @apply relative;
+
+        .to-basket-move {
+            @apply transition-transform duration-300 motion-reduce:transition-none;
+        }
+
+        .to-basket-leave-active {
+            @apply absolute inset-x-0 transition-[translate,opacity] duration-300 ease-in motion-reduce:transition-none;
+        }
+
+        .to-basket-leave-to {
+            @apply translate-x-12 opacity-0;
+        }
+    }
+
     .meta-stack {
         @apply flex flex-col items-start gap-1.5;
     }
@@ -106,6 +122,10 @@
             &:focus-visible {
                 @apply outline-ring rounded-lg outline-2 outline-offset-2;
             }
+
+            &.is-bumped i {
+                @apply animate-[grocery-list-basket-bump_450ms_cubic-bezier(0.3,1.6,0.5,1)] motion-reduce:animate-none;
+            }
         }
 
         .rows {
@@ -152,4 +172,10 @@
 /* On an iPhone editing and removing sit behind a swipe on the row instead. */
 :root[data-platform='ios'] .section-portal-shopping-grocery-list :is(.edit-note, .remove) {
     @apply hidden;
+}
+
+@keyframes grocery-list-basket-bump {
+    50% {
+        transform: scale(1.35);
+    }
 }

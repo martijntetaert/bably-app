@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import CheckboxComponent from '@/components/checkbox-component.vue';
@@ -137,6 +137,15 @@ const basket = computed(() =>
     props.shopping ? props.groups.flatMap((group) => group.items.filter((item) => item.checked)) : []
 );
 
+const isBasketBumped = ref(false);
+
+watch(
+    () => basket.value.length,
+    (count, previous) => {
+        isBasketBumped.value = count > previous;
+    }
+);
+
 // With a connection a tick waits only for a blink, so the notice is for being offline only;
 // a failed send flips the queue to offline itself.
 const waitingMessage = computed(() => {
@@ -162,8 +171,7 @@ const editAdded = async (typed: string): Promise<void> => {
         .flatMap((group) => group.items)
         .find(
             (candidate) =>
-                !candidate.checked &&
-                (wanted === plain(candidate.name) || wanted.endsWith(` ${plain(candidate.name)}`))
+                !candidate.checked && (wanted === plain(candidate.name) || wanted.endsWith(` ${plain(candidate.name)}`))
         );
 
     if (item) {
@@ -251,79 +259,81 @@ const markAsStaple = (): Promise<void> =>
                 <h2>{{ group.name }}</h2>
                 <span>{{ groupHint(group) }}</span>
             </div>
-            <div class="rows">
-                <list-row-component
-                    v-for="item in group.items"
-                    :key="item.identifier"
-                    :title="item.name"
-                    :class="{
-                        'is-checked': item.checked,
-                        'is-missing': item.missing,
-                    }"
-                    clickable
-                    :swipe-actions="swipeActionsFor(item)"
-                    @click="shopping ? tick(item) : openEditor(item)"
-                >
-                    <template v-if="shopping || item.checked" #leading>
-                        <span @click.stop>
-                            <checkbox-component
-                                :model-value="item.checked"
-                                :aria-label="item.name"
-                                @update:model-value="setChecked(item, $event === true)"
-                            />
-                        </span>
-                    </template>
-                    <template v-if="item.note || item.reason || askedFor(item)" #meta>
-                        <span class="meta-stack">
-                            <span v-if="askedFor(item)" class="asked">
-                                <i class="fa-solid fa-bell" aria-hidden="true"></i>
-                                Nieuw · {{ askedFor(item) }}
+            <TransitionGroup tag="div" class="rows" name="to-basket">
+                <div v-for="item in group.items" :key="item.identifier" class="row">
+                    <list-row-component
+                        :title="item.name"
+                        :class="{
+                            'is-checked': item.checked,
+                            'is-missing': item.missing,
+                        }"
+                        clickable
+                        :swipe-actions="swipeActionsFor(item)"
+                        @click="shopping ? tick(item) : openEditor(item)"
+                    >
+                        <template v-if="shopping || item.checked" #leading>
+                            <span @click.stop>
+                                <checkbox-component
+                                    :model-value="item.checked"
+                                    :aria-label="item.name"
+                                    @update:model-value="setChecked(item, $event === true)"
+                                />
                             </span>
-                            <span v-if="item.reason">{{ item.reason }}</span>
-                            <span v-if="item.note" class="note">
+                        </template>
+                        <template v-if="item.note || item.reason || askedFor(item)" #meta>
+                            <span class="meta-stack">
+                                <span v-if="askedFor(item)" class="asked">
+                                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                                    Nieuw · {{ askedFor(item) }}
+                                </span>
+                                <span v-if="item.reason">{{ item.reason }}</span>
+                                <span v-if="item.note" class="note">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                    {{ item.note }}
+                                </span>
+                            </span>
+                        </template>
+                        <template #trailing>
+                            <span v-if="item.quantity" class="quantity">{{ item.quantity }}</span>
+                            <button
+                                v-if="shopping"
+                                type="button"
+                                class="missing"
+                                :class="{ 'is-active': item.missing }"
+                                :aria-label="item.missing ? `${item.name} toch gevonden` : `${item.name} niet gevonden`"
+                                @click.stop="setMissing(item, !item.missing)"
+                            >
+                                <i
+                                    :class="
+                                        item.missing ? 'fa-solid fa-rotate-left' : 'fa-solid fa-magnifying-glass-minus'
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+                            </button>
+                            <button
+                                v-if="!shopping"
+                                type="button"
+                                class="edit-note"
+                                :class="{ 'has-note': item.note }"
+                                :aria-label="`Hoeveelheid of notitie bij ${item.name} aanpassen`"
+                                @click.stop="openEditor(item)"
+                            >
                                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                                {{ item.note }}
-                            </span>
-                        </span>
-                    </template>
-                    <template #trailing>
-                        <span v-if="item.quantity" class="quantity">{{ item.quantity }}</span>
-                        <button
-                            v-if="shopping"
-                            type="button"
-                            class="missing"
-                            :class="{ 'is-active': item.missing }"
-                            :aria-label="item.missing ? `${item.name} toch gevonden` : `${item.name} niet gevonden`"
-                            @click.stop="setMissing(item, !item.missing)"
-                        >
-                            <i
-                                :class="item.missing ? 'fa-solid fa-rotate-left' : 'fa-solid fa-magnifying-glass-minus'"
-                                aria-hidden="true"
-                            ></i>
-                        </button>
-                        <button
-                            v-if="!shopping"
-                            type="button"
-                            class="edit-note"
-                            :class="{ 'has-note': item.note }"
-                            :aria-label="`Hoeveelheid of notitie bij ${item.name} aanpassen`"
-                            @click.stop="openEditor(item)"
-                        >
-                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                        </button>
-                        <!-- Also in the store: something not needed after all leaves the list
+                            </button>
+                            <!-- Also in the store: something not needed after all leaves the list
                              without being ticked off, so it is neither bought nor learned. -->
-                        <button
-                            type="button"
-                            class="remove"
-                            :aria-label="`${item.name} van de lijst halen`"
-                            @click.stop="askToRemove(item)"
-                        >
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                        </button>
-                    </template>
-                </list-row-component>
-            </div>
+                            <button
+                                type="button"
+                                class="remove"
+                                :aria-label="`${item.name} van de lijst halen`"
+                                @click.stop="askToRemove(item)"
+                            >
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </template>
+                    </list-row-component>
+                </div>
+            </TransitionGroup>
         </div>
         <details
             v-if="basket.length > 0"
@@ -331,7 +341,7 @@ const markAsStaple = (): Promise<void> =>
             :open="isBasketOpen"
             @toggle="isBasketOpen = ($event.target as HTMLDetailsElement).open"
         >
-            <summary>
+            <summary :class="{ 'is-bumped': isBasketBumped }" @animationend="isBasketBumped = false">
                 <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
                 In je mandje ({{ basket.length }})
             </summary>

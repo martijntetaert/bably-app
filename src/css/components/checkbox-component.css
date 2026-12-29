@@ -25,6 +25,10 @@
             @apply border-accent bg-accent text-accent-foreground;
         }
 
+        &.is-toggled[data-state='checked'] .box {
+            @apply animate-[checkbox-pop_320ms_cubic-bezier(0.3,1.6,0.5,1)] motion-reduce:animate-none;
+        }
+
         &:focus-visible {
             @apply outline-ring rounded-lg outline-2 outline-offset-2;
         }
@@ -36,5 +40,15 @@
         &:disabled {
             @apply opacity-50;
         }
+    }
+}
+
+@keyframes checkbox-pop {
+    0% {
+        transform: scale(0.8);
+    }
+
+    60% {
+        transform: scale(1.12);
     }
 }
